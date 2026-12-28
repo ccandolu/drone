@@ -1,14 +1,577 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no"><title>ŞAHİN FPV · Lost Signal</title>
-<style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;color:#f5f6ee;background:#101714;font:15px Arial,sans-serif;overflow:hidden}canvas,#hud,#flash,#menu{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#hud{font:bold clamp(13px,2vw,21px) monospace;--pad:max(4%,env(safe-area-inset-left),env(safe-area-inset-right));text-shadow:1px 2px 2px black,-1px -1px 1px black;pointer-events:none}#hud>*{position:absolute}#call{top:5%;left:var(--pad)}#power{top:5%;right:var(--pad)}#cross,#mark{top:50%;left:50%;transform:translate(-50%,-50%);font-size:30px}#mark{color:#ffcd74;font-size:26px}#time{right:var(--pad);bottom:6%}#score{left:var(--pad);bottom:6%}button,select,a{border:1px solid #ffffff24;font:bold 14px Arial;color:inherit;cursor:pointer;pointer-events:auto;background:#29312dcc;padding:12px 16px;border-radius:7px}button:hover,a:hover{border-color:#c6e3a1}#tools{top:3%;left:50%;transform:translateX(-50%);display:flex;gap:5px}#tools button{padding:10px 14px;background:#14181966}#skip,#caption{bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap}#caption{bottom:16%;font-size:13px}.stick{width:clamp(76px,var(--size,25vmin),180px);aspect-ratio:1;border:1px solid #fffa;border-radius:50%;bottom:15%;background:#2224;pointer-events:auto;display:grid;place-items:center;opacity:var(--opacity,.65)}.stick i{width:37%;aspect-ratio:1;border-radius:50%;background:#ffffff65;border:1px solid #fff9}#left{left:7%}#right{right:7%}@media(pointer:fine) and (hover:hover){.stick{display:none}}
-#flash{pointer-events:none;opacity:0;background:white}[hidden]{display:none!important}
-#menu{overflow:auto;display:flex;padding:4vh max(6vw,env(safe-area-inset-left));align-items:safe center;justify-content:space-between;background:linear-gradient(90deg,#101815fa,#15211ebd 48%,#101815ee),url(cover.webp) center/115% auto;gap:5vw;pointer-events:auto;touch-action:pan-y}
-#brand{width:42%;align-self:flex-start;padding-top:5vh}small{letter-spacing:.16em;font:bold 12px monospace;color:#cced99}h1{font:italic 1000 clamp(35px,6vw,100px)/1 Arial;letter-spacing:-.07em;margin:.18em 0}#badge{font:12px monospace;position:absolute;bottom:6vh;color:#d4e7c8}article{width:min(46%,480px);padding:clamp(15px,3vh,30px);background:#111816eb;border:1px solid #ffffff20;border-radius:18px;backdrop-filter:blur(10px)}nav,.row{display:flex;gap:6px}nav button,.row>*{flex:1}nav button{padding:10px 4px;border:none;background:transparent;color:#b4beb7}.active{background:#364636;color:white}#fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:20px 0}label{display:grid;gap:6px;color:#b6c3bb;font-size:12px;min-width:0}select{width:100%;padding:11px 5px;color:white;background:#26302b}input{accent-color:#c2e58e;width:100%}#go{flex:3}#go,#resume{background:#c6e999;color:#142112;font-weight:800}#info,p{font-size:13px;color:#c3cec8;line-height:1.5}#sheet{position:fixed;inset:0;background:#08100dde;display:grid;place-content:safe center;padding:6%;overflow:auto}#sheet>div{max-width:510px}#sheet button,#sheet a{display:inline-block;margin:4px;text-decoration:none}#model{position:fixed;top:28%;left:0;width:52%;height:55%;pointer-events:none}#view{pointer-events:none}
-@media(max-height:520px) and (orientation:landscape){#menu{padding:2vh 5vw}article{width:54%;padding:10px}#fields{margin:8px 0;gap:6px}select,button{padding:8px 5px}#info{margin:5px 0;font-size:11px}#brand{padding-top:1vh}#model{top:22%;height:60%}label{gap:3px}nav button{padding:7px 3px}}
-@media(orientation:portrait){#menu{display:block;padding:4vh 5%}#brand,article{width:100%;padding-top:0}#brand{height:32vh}#model{width:78%;left:17%;top:10%;height:26%}article{padding:15px}#badge{right:5%;top:5vh;bottom:auto}#tools button{padding:8px}#tools{top:11%}#fields{gap:9px}}
-</style>
-<canvas id="view"></canvas><canvas id="props"></canvas>
-<div id="hud" hidden><span id="call">ŞAHİN 02</span><span id="power"></span><div id="tools"><button id="pause">Ⅱ</button><button id="camera">◉</button><button id="rec">REC</button></div><span id="cross">+</span><span id="mark">◇</span><span id="score"></span><span id="time"></span><div class="stick" id="left"><i></i></div><div class="stick" id="right"><i></i></div><span id="caption"></span><button id="skip"></button></div><div id="flash"></div>
-<section id="menu"><div id="brand"><small>◢ &nbsp; LOST SIGNAL &nbsp; / &nbsp; V2</small><h1>ŞAHİN FPV</h1><div id="badge"></div></div><canvas id="model"></canvas><article><nav><button id="mission"></button><button id="free"></button><button id="settings"></button></nav><div id="fields"></div><p id="info"></p><div class="row"><button id="go" disabled>…</button><button id="lang">EN</button><button id="full">⛶</button></div></article></section>
-<section id="sheet" hidden><div><small>ŞAHİN / 02</small><h2 id="title"></h2><p id="stats"></p><p id="help"></p><button id="resume"></button><button id="replay"></button><button id="home"></button><a id="download" hidden></a></div></section>
-<script src="main.js"></script></html>
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no"
+  /><title>ŞAHİN FPV · Lost Signal</title>
+  <link rel="manifest" href="manifest.webmanifest" /><meta
+    name="theme-color"
+    content="#0b1314"
+  /><style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      color: #f5f6ee;
+      background: #101714;
+      font:
+        15px Arial,
+        sans-serif;
+      overflow: hidden;
+    }
+    canvas,
+    #hud,
+    #flash,
+    #menu {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #hud {
+      font: bold clamp(13px, 2vw, 21px) monospace;
+      --pad: max(4%, env(safe-area-inset-left), env(safe-area-inset-right));
+      text-shadow:
+        1px 2px 2px black,
+        -1px -1px 1px black;
+      pointer-events: none;
+    }
+    #hud > * {
+      position: absolute;
+    }
+    #call {
+      top: 5%;
+      left: var(--pad);
+    }
+    #power {
+      top: 5%;
+      right: var(--pad);
+    }
+    #cross,
+    #mark {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 30px;
+    }
+    #mark {
+      color: #ffcd74;
+      font-size: 26px;
+    }
+    #time {
+      right: var(--pad);
+      bottom: 6%;
+    }
+    #score {
+      left: var(--pad);
+      bottom: 6%;
+    }
+    button,
+    select,
+    a {
+      border: 1px solid #ffffff24;
+      font: bold 14px Arial;
+      color: inherit;
+      cursor: pointer;
+      pointer-events: auto;
+      background: #29312dcc;
+      padding: 12px 16px;
+      border-radius: 7px;
+    }
+    button:hover,
+    a:hover {
+      border-color: #c6e3a1;
+    }
+    #tools {
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+    }
+    #tools button {
+      padding: 10px 14px;
+      background: #14181966;
+    }
+    #skip,
+    #caption {
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    #caption {
+      bottom: 16%;
+      font-size: 13px;
+    }
+    .stick {
+      width: clamp(76px, var(--size, 25vmin), 180px);
+      aspect-ratio: 1;
+      border: 1px solid #fffa;
+      border-radius: 50%;
+      bottom: 15%;
+      background: #2224;
+      pointer-events: auto;
+      display: grid;
+      place-items: center;
+      opacity: var(--opacity, 0.65);
+    }
+    .stick i {
+      width: 37%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ffffff65;
+      border: 1px solid #fff9;
+    }
+    #left {
+      left: 7%;
+    }
+    #right {
+      right: 7%;
+    }
+    @media (pointer: fine) and (hover: hover) {
+      .stick {
+        display: none;
+      }
+    }
+    #flash {
+      pointer-events: none;
+      opacity: 0;
+      background: white;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #menu {
+      overflow: auto;
+      display: flex;
+      padding: 4vh max(6vw, env(safe-area-inset-left));
+      align-items: safe center;
+      justify-content: space-between;
+      background:
+        linear-gradient(90deg, #101815fa, #15211ebd 48%, #101815ee),
+        url(cover.webp) center/115% auto;
+      gap: 5vw;
+      pointer-events: auto;
+      touch-action: pan-y;
+    }
+    #brand {
+      width: 42%;
+      align-self: flex-start;
+      padding-top: 5vh;
+    }
+    small {
+      letter-spacing: 0.16em;
+      font: bold 12px monospace;
+      color: #cced99;
+    }
+    h1 {
+      font: italic 1000 clamp(35px, 6vw, 100px)/1 Arial;
+      letter-spacing: -0.07em;
+      margin: 0.18em 0;
+    }
+    #badge {
+      font: 12px monospace;
+      position: absolute;
+      bottom: 6vh;
+      color: #d4e7c8;
+    }
+    article {
+      width: min(46%, 480px);
+      padding: clamp(15px, 3vh, 30px);
+      background: #111816eb;
+      border: 1px solid #ffffff20;
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+    }
+    nav,
+    .row {
+      display: flex;
+      gap: 6px;
+    }
+    nav button,
+    .row > * {
+      flex: 1;
+    }
+    nav button {
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      color: #b4beb7;
+    }
+    .active {
+      background: #364636;
+      color: white;
+    }
+    #fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 10px;
+      margin: 20px 0;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      color: #b6c3bb;
+      font-size: 12px;
+      min-width: 0;
+    }
+    select {
+      width: 100%;
+      padding: 11px 5px;
+      color: white;
+      background: #26302b;
+    }
+    input {
+      accent-color: #c2e58e;
+      width: 100%;
+    }
+    #go {
+      flex: 3;
+    }
+    #go,
+    #resume {
+      background: #c6e999;
+      color: #142112;
+      font-weight: 800;
+    }
+    #info,
+    p {
+      font-size: 13px;
+      color: #c3cec8;
+      line-height: 1.5;
+    }
+    #sheet {
+      position: fixed;
+      inset: 0;
+      background: #08100dde;
+      display: grid;
+      place-content: safe center;
+      padding: 6%;
+      overflow: auto;
+    }
+    #sheet > div {
+      max-width: 510px;
+    }
+    #sheet button,
+    #sheet a {
+      display: inline-block;
+      margin: 4px;
+      text-decoration: none;
+    }
+    #model {
+      position: fixed;
+      top: 28%;
+      left: 0;
+      width: 52%;
+      height: 55%;
+      pointer-events: none;
+    }
+    #view {
+      pointer-events: none;
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      #menu {
+        padding: 2vh 5vw;
+      }
+      article {
+        width: 54%;
+        padding: 10px;
+      }
+      #fields {
+        margin: 8px 0;
+        gap: 6px;
+      }
+      select,
+      button {
+        padding: 8px 5px;
+      }
+      #info {
+        margin: 5px 0;
+        font-size: 11px;
+      }
+      #brand {
+        padding-top: 1vh;
+      }
+      #model {
+        top: 22%;
+        height: 60%;
+      }
+      label {
+        gap: 3px;
+      }
+      nav button {
+        padding: 7px 3px;
+      }
+    }
+    @media (orientation: portrait) {
+      #menu {
+        display: block;
+        padding: 4vh 5%;
+      }
+      #brand,
+      article {
+        width: 100%;
+        padding-top: 0;
+      }
+      #brand {
+        height: 32vh;
+      }
+      #model {
+        width: 78%;
+        left: 17%;
+        top: 10%;
+        height: 26%;
+      }
+      article {
+        padding: 15px;
+      }
+      #badge {
+        right: 5%;
+        top: 5vh;
+        bottom: auto;
+      }
+      #tools button {
+        padding: 8px;
+      }
+      #tools {
+        top: 11%;
+      }
+      #fields {
+        gap: 9px;
+      }
+    }
+    article {
+      max-height: 94dvh;
+      overflow: auto;
+      box-shadow: 0 24px 80px #0006;
+    }
+    #menu {
+      background-size: cover;
+      align-items: center;
+    }
+    #hub {
+      display: flex;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    #hub button {
+      padding: 9px 3px;
+      font-size: 12px;
+      flex: 1;
+    }
+    #fields {
+      margin: 10px 0;
+    }
+    #fields select {
+      font-size: 13px;
+    }
+    #badge {
+      line-height: 1.8;
+    }
+    #model {
+      pointer-events: none;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    dialog {
+      width: min(740px, 95%);
+      padding: 18px;
+      max-height: 95dvh;
+      overflow: auto;
+      border: 1px solid #425348;
+      background: #101a19;
+      color: white;
+      border-radius: 16px;
+    }
+    dialog::backdrop {
+      background: #030808cc;
+      backdrop-filter: blur(8px);
+    }
+    dialog header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    #grid .wide {
+      grid-column: 1/-1;
+      margin: 0;
+    }
+    #grid img {
+      width: 100%;
+      display: block;
+    }
+    #grid input[type="text"],
+    #grid input[type="url"] {
+      background: #212e29;
+      color: white;
+      border: 1px solid #58645c;
+      border-radius: 6px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    #grid output {
+      color: #caf190;
+    }
+    #grid canvas {
+      position: static;
+      background: #1c2e2a;
+      height: 42vh;
+      touch-action: none;
+    }
+    #hint {
+      position: fixed;
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      font: 600 13px Arial;
+      color: white;
+      text-shadow: 0 1px 3px #000;
+      background: #0d1618bf;
+      border-radius: 7px;
+      padding: 7px;
+      max-width: 56%;
+      text-align: center;
+      pointer-events: none;
+    }
+    #hint:empty {
+      display: none;
+    }
+    .stick {
+      transition: opacity 0.2s;
+    }
+    .stick:not(.pressed) {
+      opacity: calc(var(--opacity) * 0.53);
+    }
+    #hud {
+      touch-action: none;
+    }
+    #tools button {
+      font-size: 13px;
+      padding: 9px;
+    }
+    #fpsLabel {
+      left: var(--pad);
+      top: 12%;
+      font-size: 12px;
+    }
+    #fields label {
+      animation: reveal 0.23s both;
+    }
+    @keyframes reveal {
+      from {
+        transform: translateY(5px);
+        opacity: 0.2;
+      }
+    }
+    @media (max-height: 500px) {
+      article {
+        max-height: 95dvh;
+      }
+      #fields {
+        margin: 6px 0;
+      }
+      #hub {
+        margin: 3px 0;
+      }
+      #hub button {
+        padding: 6px 2px;
+      }
+      #info {
+        font-size: 10px;
+      }
+      #tools button {
+        padding: 8px;
+      }
+      #grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (orientation: portrait) {
+      #model {
+        height: 23vh;
+      }
+      article {
+        max-height: 58dvh;
+      }
+      #tools {
+        top: 10%;
+      }
+    }
+    #grid button {
+      min-width: 0;
+    }
+    #hud .stick {
+      bottom: auto;
+      right: auto;
+      transform: translate(-50%, -50%);
+    }
+    #mode {
+      color: #c9f397;
+    }
+  </style>
+  <canvas id="view"></canvas
+  ><canvas id="props"></canvas>
+  <div id="hud" hidden>
+    <span id="call">ŞAHİN 04</span><span id="power"></span>
+    <div id="tools">
+      <button id="pause">Ⅱ</button><button id="camera">◉</button
+      ><button id="snap">▣</button><button id="rec">REC</button>
+    </div>
+    <span id="cross">+</span><span id="mark">◇</span><span id="score"></span
+    ><span id="fpsLabel"></span><span id="time"></span>
+    <div class="stick" id="left"><i></i></div>
+    <div class="stick" id="right"><i></i></div>
+    <span id="caption"></span><button id="skip"></button>
+  </div>
+  <div id="flash"></div>
+  <section id="menu">
+    <div id="brand">
+      <small>◢ &nbsp; LOST SIGNAL &nbsp; / &nbsp; V4</small>
+      <h1>ŞAHİN FPV</h1>
+      <div id="badge"></div>
+    </div>
+    <canvas id="model"></canvas>
+    <article>
+      <nav>
+        <button id="mission"></button><button id="free"></button
+        ><button id="settings"></button>
+      </nav>
+      <div id="hub"></div>
+      <div id="fields"></div>
+      <p id="info"></p>
+      <div class="row">
+        <button id="go" disabled>…</button><button id="lang">EN</button
+        ><button id="full">⛶</button>
+      </div>
+    </article>
+  </section>
+  <section id="sheet" hidden>
+    <div>
+      <small>ŞAHİN / 04</small>
+      <h2 id="title"></h2>
+      <p id="stats"></p>
+      <p id="help"></p>
+      <button id="resume"></button><button id="replay"></button
+      ><button id="home"></button><a id="download" hidden></a>
+    </div>
+  </section>
+  <div id="hint"></div>
+  <dialog id="panel">
+    <header><small id="panelName"></small><button id="close">✕</button></header>
+    <div id="grid"></div>
+  </dialog>
+  <script src="main.js"></script>
+</html>
